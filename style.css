@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080a10">
+<title>Статистика · LifePlan</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.cat-row { display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border); }
+.cat-row:last-child { border-bottom:none; }
+.cat-icon { font-size:18px;flex-shrink:0;width:24px;text-align:center; }
+.cat-info { flex:1; }
+.cat-name { font-size:13.5px;font-weight:500;margin-bottom:4px; }
+.cat-bar { height:5px;background:var(--surface3);border-radius:100px; }
+.cat-fill { height:100%;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1); }
+.cat-num { font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500;flex-shrink:0; }
+
+.weight-box {
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;
+}
+.weight-big { font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;color:var(--rose);line-height:1; }
+
+.interview-grid { display:flex;flex-wrap:wrap;gap:10px;justify-content:center; }
+.iv-dot {
+  width:52px;height:52px;border-radius:16px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;transition:all .2s;
+}
+.iv-dot.done { background:var(--teal-dim);border-color:var(--teal);box-shadow:0 0 12px rgba(52,209,197,.2); }
+.iv-dot:active { transform:scale(.92); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="top-brand">🌅 LifePlan</span>
+  <a href="/" class="top-nav-item">Главная</a>
+  <a href="/today.html" class="top-nav-item">Сегодня</a>
+  <a href="/week.html" class="top-nav-item">Неделя</a>
+  <a href="/cards.html" class="top-nav-item">Карточки</a>
+  <a href="/stats.html" class="top-nav-item active">Статистика</a>
+  <div class="top-nav-right">
+    <a href="/wrapped.html" class="btn btn-sm" style="background:linear-gradient(135deg,var(--gold),#f5a623);color:#1a0f00;font-weight:700">🎂 Итоги</a>
+  </div>
+</nav>
+
+<div style="padding:16px 16px 0">
+  <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700">Статистика</div>
+  <div style="font-size:13px;color:var(--text3);margin-top:2px">20 марта — 7 июня 2026</div>
+</div>
+
+<div class="page">
+
+  <!-- Top stats -->
+  <div class="stat-grid animate" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+    <div class="stat-card"><span class="stat-num" id="s-days" style="color:var(--gold)">0</span><div class="stat-lbl">активных дней</div></div>
+    <div class="stat-card"><span class="stat-num" id="s-tasks" style="color:var(--blue)">0</span><div class="stat-lbl">задач сделано</div></div>
+    <div class="stat-card"><span class="stat-num" id="s-pct" style="color:var(--green)">0%</span><div class="stat-lbl">средн. выполн.</div></div>
+  </div>
+  <div class="stat-grid animate d1" style="margin-top:10px;grid-template-columns:repeat(2,1fr)">
+    <div class="stat-card"><span class="stat-num" id="s-streak" style="color:var(--gold)">0</span><div class="stat-lbl">🔥 дней подряд</div></div>
+    <div class="stat-card"><span class="stat-num" id="s-best" style="color:var(--purple)">0</span><div class="stat-lbl">🏆 лучшая серия</div></div>
+  </div>
+
+  <!-- Steps -->
+  <div class="section-h animate d2"><div class="section-title">Шаги</div></div>
+  <div class="stat-grid animate d2" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card"><span class="stat-num" id="steps-total" style="color:var(--orange);font-size:22px">0</span><div class="stat-lbl">👣 всего шагов</div></div>
+    <div class="stat-card"><span class="stat-num" id="steps-avg" style="color:var(--orange)">0</span><div class="stat-lbl">в среднем/день</div></div>
+    <div class="stat-card"><span class="stat-num" id="steps-km" style="color:var(--orange);font-size:22px">0</span><div class="stat-lbl">км пройдено</div></div>
+  </div>
+
+  <!-- Nutrition avg -->
+  <div class="section-h animate d2"><div class="section-title">Питание (среднее/день)</div></div>
+  <div class="stat-grid animate d2" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><span class="stat-num" id="n-cal" style="color:var(--orange);font-size:22px">0</span><div class="stat-lbl">ккал</div></div>
+    <div class="stat-card"><span class="stat-num" id="n-prot" style="color:var(--blue);font-size:22px">0</span><div class="stat-lbl">белок г</div></div>
+    <div class="stat-card"><span class="stat-num" id="n-fat" style="color:var(--gold);font-size:22px">0</span><div class="stat-lbl">жир г</div></div>
+    <div class="stat-card"><span class="stat-num" id="n-carb" style="color:var(--green);font-size:22px">0</span><div class="stat-lbl">углев г</div></div>
+  </div>
+
+  <!-- Cat breakdown -->
+  <div class="section-h animate d3"><div class="section-title">По категориям</div></div>
+  <div class="card animate d3" id="cat-card"></div>
+
+  <!-- Mood -->
+  <div class="section-h animate d3"><div class="section-title">Настроение</div></div>
+  <div class="card animate d3">
+    <div class="card-body" style="display:flex;gap:8px;align-items:flex-end;height:90px;padding-bottom:8px" id="mood-bars"></div>
+    <div class="card-footer" style="display:flex;justify-content:space-between;font-size:11px;color:var(--text4)">
+      <span>😞 Плохо</span><span>Среднее: <strong id="mood-avg" style="color:var(--text2)">—</strong></span><span>😄 Отлично</span>
+    </div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="section-h animate d4"><div class="section-title">Активность</div></div>
+  <div class="card animate d4">
+    <div class="card-body" style="overflow-x:auto;padding:12px 10px">
+      <div id="heatmap" style="display:flex;gap:3px"></div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;color:var(--text4)">
+        <span>меньше</span>
+        <div class="hm-cell" data-v="0"></div><div class="hm-cell" data-v="1"></div>
+        <div class="hm-cell" data-v="2"></div><div class="hm-cell" data-v="3"></div>
+        <div class="hm-cell" data-v="4"></div>
+        <span>больше</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight -->
+  <div class="section-h animate d4"><div class="section-title">Вес (цель: 85 кг)</div></div>
+  <div class="weight-box animate d4">
+    <div style="display:flex;gap:14px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Сейчас</div>
+        <div class="weight-big" id="w-now">?</div></div>
+      <div style="font-size:28px;color:var(--text4);padding-bottom:6px">→</div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Цель</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;color:var(--green);line-height:1">85</div></div>
+      <div style="flex:1;min-width:120px;padding-bottom:10px">
+        <div id="w-lost" style="font-size:13px;color:var(--text2);margin-bottom:8px"></div>
+        <div class="pbar"><div class="pbar-fill" id="w-pbar" style="width:0%;background:var(--rose)"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:4px">
+      <div style="flex:1"><label style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px">Стартовый вес</label>
+        <input type="number" id="w-start" placeholder="105" class="input" style="font-size:18px;text-align:center;font-family:'JetBrains Mono',monospace"></div>
+      <div style="flex:1"><label style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px">Текущий вес</label>
+        <input type="number" id="w-current" placeholder="103" class="input" style="font-size:18px;text-align:center;font-family:'JetBrains Mono',monospace"></div>
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="saveWeight()">Сохранить вес</button>
+  </div>
+
+  <!-- IT Interviews -->
+  <div class="section-h animate"><div class="section-title">IT-собеседования (цель: 5+)</div></div>
+  <div class="card animate">
+    <div class="card-body">
+      <div class="interview-grid" id="iv-grid"></div>
+      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text3)" id="iv-label"></div>
+    </div>
+  </div>
+
+  <!-- Income -->
+  <div class="section-h animate"><div class="section-title">Первый заработок</div></div>
+  <div class="card animate">
+    <div class="card-body">
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <button class="btn btn-ghost" id="inc-no"  onclick="setIncome(0)" style="flex:1">❌ Ещё нет</button>
+        <button class="btn btn-primary" id="inc-yes" onclick="setIncome(1)" style="flex:1">✅ Получил!</button>
+      </div>
+      <textarea id="inc-note" class="input" style="min-height:52px" placeholder="Первый клиент, фриланс, оффер..."></textarea>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="section-h animate"><div class="section-title">Данные</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap" class="animate">
+    <button class="btn btn-ghost btn-sm" onclick="exportData()" style="flex:1;min-width:120px">📤 Экспорт данных</button>
+    <a href="/wrapped.html" class="btn btn-sm" style="flex:1;min-width:120px;background:linear-gradient(135deg,var(--gold),#f5a623);color:#1a0f00;font-weight:700">🎂 Итоги года</a>
+  </div>
+
+</div><!-- /page -->
+
+<nav class="bottom-nav">
+  <a href="/" class="nav-item"><span class="nav-icon">🏠</span><span class="nav-label">Главная</span></a>
+  <a href="/today.html" class="nav-item"><span class="nav-icon">📅</span><span class="nav-label">Сегодня</span></a>
+  <a href="/week.html" class="nav-item"><span class="nav-icon">🗓</span><span class="nav-label">Неделя</span></a>
+  <a href="/cards.html" class="nav-item"><span class="nav-icon">🧠</span><span class="nav-label">Карточки</span></a>
+  <a href="/stats.html" class="nav-item active"><span class="nav-icon">📊</span><span class="nav-label">Статис.</span></a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script>
+async function loadStats() {
+  const s = await API.get('/api/stats/overview');
+
+  document.getElementById('s-days').textContent  = s.activeDays;
+  document.getElementById('s-tasks').textContent = s.totalDone;
+  document.getElementById('s-pct').textContent   = Math.round((s.avgCompletion||0)*100) + '%';
+  document.getElementById('s-streak').textContent = s.streak;
+  document.getElementById('s-best').textContent   = s.bestStreak;
+
+  document.getElementById('steps-total').textContent = (s.stepsData?.total||0).toLocaleString('ru-RU');
+  document.getElementById('steps-avg').textContent   = (s.stepsData?.avg||0).toLocaleString('ru-RU');
+  document.getElementById('steps-km').textContent    = Math.round((s.stepsData?.total||0)*0.00075);
+
+  document.getElementById('n-cal').textContent  = Math.round(s.nutrition?.avg_cal||0);
+  document.getElementById('n-prot').textContent = Math.round(s.nutrition?.avg_prot||0);
+  document.getElementById('n-fat').textContent  = Math.round(s.nutrition?.avg_fat||0);
+  document.getElementById('n-carb').textContent = Math.round(s.nutrition?.avg_carbs||0);
+
+  buildCatBreakdown(s.catTotals || {});
+  buildMoodBars(s.moodMap || {}, s.avgMood || 0);
+  buildHeatmap(s.completionByDate || {});
+
+  // Avg completion as ratio
+  s.avgCompletion = s.totalDone / Math.max(1, s.activeDays);
+}
+
+const CAT_ORDER = ['prog','gym','cardio','english','voice','memory','youtube','book'];
+const CAT_EMOJI = {prog:'🖥',gym:'💪',cardio:'🏃',english:'🇬🇧',voice:'🎙',memory:'🧠',youtube:'🎬',book:'📚'};
+const CAT_LABEL = {prog:'Программирование',gym:'Зал',cardio:'Кардио',english:'Английский',voice:'Голос',memory:'Память',youtube:'YouTube',book:'Чтение'};
+const CAT_COLOR = {prog:'#5b9cf6',gym:'#f47a7a',cardio:'#fb9f50',english:'#34d1c5',voice:'#b08eff',memory:'#f0c060',youtube:'#f96060',book:'#5dd68a'};
+
+function buildCatBreakdown(totals) {
+  const max = Math.max(1, ...CAT_ORDER.map(c => totals[c]||0));
+  document.getElementById('cat-card').innerHTML = CAT_ORDER.map(c => {
+    const n = totals[c]||0;
+    const pct = Math.round(n/max*100);
+    return `<div class="cat-row">
+      <div class="cat-icon">${CAT_EMOJI[c]}</div>
+      <div class="cat-info">
+        <div class="cat-name">${CAT_LABEL[c]}</div>
+        <div class="cat-bar"><div class="cat-fill" style="width:${pct}%;background:${CAT_COLOR[c]}"></div></div>
+      </div>
+      <div class="cat-num" style="color:${CAT_COLOR[c]}">${n}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildMoodBars(moodMap, avg) {
+  const emojis = ['','😞','😕','😐','🙂','😄'];
+  const colors = ['','#f47a7a','#fb9f50','#8890ab','#5dd68a','#f0c060'];
+  const max = Math.max(1, ...Object.values(moodMap));
+  document.getElementById('mood-bars').innerHTML = [1,2,3,4,5].map(i => {
+    const n = moodMap[i]||0;
+    const h = Math.max(6, Math.round(n/max*72));
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="width:100%;height:${h}px;background:${colors[i]};border-radius:5px 5px 0 0;transition:height .6s"></div>
+      <div style="font-size:18px">${emojis[i]}</div>
+      <div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace">${n}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mood-avg').textContent = avg > 0 ? avg.toFixed(1) : '—';
+}
+
+function buildHeatmap(completionByDate) {
+  const start = new Date('2026-03-20');
+  const end   = new Date('2026-06-07');
+  // build columns (weeks)
+  const startMon = new Date(start);
+  startMon.setDate(startMon.getDate() - ((startMon.getDay()||7)-1));
+  const cols = [];
+  let cur = new Date(startMon);
+  while (cur <= end) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const ds = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+      const inRange = cur >= start && cur <= end;
+      const ratio = completionByDate[ds] || 0;
+      col.push({ ds, inRange, v: !inRange ? -1 : ratio === 0 ? 0 : ratio < 0.4 ? 1 : ratio < 0.7 ? 2 : ratio < 0.9 ? 3 : 4 });
+      cur.setDate(cur.getDate()+1);
+    }
+    cols.push(col);
+  }
+
+  const wd = document.getElementById('heatmap');
+  wd.innerHTML = cols.map(col => {
+    const cells = col.map(c => c.v < 0
+      ? `<div style="width:13px;height:13px"></div>`
+      : `<div class="hm-cell" data-v="${c.v}" title="${c.ds}"></div>`
+    ).join('');
+    return `<div style="display:flex;flex-direction:column;gap:3px">${cells}</div>`;
+  }).join('');
+}
+
+// Weight
+async function loadWeight() {
+  const s = await API.get('/api/settings');
+  const set = s.settings || {};
+  document.getElementById('w-start').value   = set.weight_start   || '';
+  document.getElementById('w-current').value = set.weight_current || '';
+  updateWeightUI(set.weight_start, set.weight_current);
+}
+
+function updateWeightUI(ws, wc) {
+  if (!ws || !wc) { document.getElementById('w-now').textContent = '?'; return; }
+  document.getElementById('w-now').textContent = wc + ' кг';
+  const lost = ws - wc;
+  const target = ws - 85;
+  const pct = target > 0 ? Math.min(100, Math.round(lost/target*100)) : 0;
+  document.getElementById('w-lost').textContent = `Сброшено: ${lost.toFixed(1)} кг · до цели: ${Math.max(0,wc-85).toFixed(1)} кг`;
+  document.getElementById('w-pbar').style.width = pct + '%';
+}
+
+async function saveWeight() {
+  const ws = parseFloat(document.getElementById('w-start').value)   || 0;
+  const wc = parseFloat(document.getElementById('w-current').value) || 0;
+  await API.post('/api/settings', { key:'weight_start',   value: ws });
+  await API.post('/api/settings', { key:'weight_current', value: wc });
+  updateWeightUI(ws, wc);
+  toast('⚖️ Вес сохранён');
+}
+
+// Interviews
+async function loadInterviews() {
+  const s = await API.get('/api/settings');
+  const done = (s.settings || {}).interviews || 0;
+  renderInterviews(done);
+}
+
+function renderInterviews(done) {
+  document.getElementById('iv-grid').innerHTML = Array.from({length:7}, (_,i) =>
+    `<div class="iv-dot ${i < done ? 'done' : ''}" onclick="toggleIv(${i+1})">${i < done ? '✅' : i+1}</div>`
+  ).join('');
+  document.getElementById('iv-label').textContent = done >= 5
+    ? `🎉 ${done} собеседований пройдено!`
+    : `${done} из 5 пройдено. Ещё ${5-done}!`;
+}
+
+async function toggleIv(n) {
+  const s = await API.get('/api/settings');
+  const cur = (s.settings||{}).interviews || 0;
+  const next = cur === n ? n-1 : n;
+  await API.post('/api/settings', { key:'interviews', value: next });
+  renderInterviews(next);
+  toast(next >= 5 ? '🎉 5+ собеседований!' : `💪 ${next} пройдено`);
+}
+
+// Income
+async function loadIncome() {
+  const s = await API.get('/api/settings');
+  const set = s.settings || {};
+  document.getElementById('inc-no').style.opacity  = set.income ? '.5' : '1';
+  document.getElementById('inc-yes').style.opacity = set.income ? '1' : '.5';
+  document.getElementById('inc-note').value = set.income_note || '';
+}
+
+async function setIncome(v) {
+  await API.post('/api/settings', { key:'income', value: v });
+  loadIncome();
+  if (v) toast('🎉 Поздравляем с первым заработком!');
+}
+
+let incTimer;
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('inc-note').addEventListener('input', e => {
+    clearTimeout(incTimer);
+    incTimer = setTimeout(() => API.post('/api/settings', { key:'income_note', value: e.target.value }), 900);
+  });
+});
+
+function exportData() {
+  window.location.href = '/api/stats/overview'; // let user see raw data
+  toast('Открой /api/stats/overview для просмотра данных');
+}
+
+loadStats();
+loadWeight();
+loadInterviews();
+loadIncome();
+</script>
+</body>
+</html>

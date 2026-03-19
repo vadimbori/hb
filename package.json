@@ -1,0 +1,135 @@
+// ═══════════════════════════════════════════
+// SCHEDULE DATA
+// ═══════════════════════════════════════════
+
+const CATEGORIES = {
+  prog:    { label: 'Программирование', color: '#4f8ef7', emoji: '🖥' },
+  gym:     { label: 'Тренажёрный зал',  color: '#f07070', emoji: '💪' },
+  cardio:  { label: 'Кардио',           color: '#fb923c', emoji: '🏃' },
+  english: { label: 'Английский',       color: '#2ec4b6', emoji: '🇬🇧' },
+  voice:   { label: 'Голос и речь',     color: '#a78bfa', emoji: '🎙' },
+  memory:  { label: 'Память',           color: '#e8b84b', emoji: '🧠' },
+  youtube: { label: 'YouTube',          color: '#ff6b6b', emoji: '🎬' },
+  book:    { label: 'Чтение',           color: '#56c785', emoji: '📚' },
+  plan:    { label: 'Планирование',     color: '#9099b5', emoji: '📋' },
+  rest:    { label: 'Отдых',            color: '#5a6285', emoji: '😴' },
+};
+
+// day 0 = Monday, 1 = Tuesday, ..., 6 = Sunday
+const SCHEDULE = {
+  0: [ // Понедельник
+    { id:'mon-wake',   time:'06:30',        name:'Подъём · без телефона',      detail:'Стакан воды, 5 мин план дня',             type:'plan',    track:false },
+    { id:'mon-prog1',  time:'07:00–09:30',  name:'Django — новая тема',        detail:'Deep Work · 2×Помодоро · без отвлечений', type:'prog',    track:true  },
+    { id:'mon-prog2',  time:'09:45–11:30',  name:'Практика / задачи',          detail:'LeetCode easy/medium · повторение',        type:'prog',    track:true  },
+    { id:'mon-voice',  time:'11:30–12:00',  name:'Тренировка голоса',          detail:'Артикуляция · скороговорки · дикция',     type:'voice',   track:true  },
+    { id:'mon-eng1',   time:'13:00–14:30',  name:'Английский — слух',          detail:'Подкаст + транскрипт, метод 3-1-1',       type:'english', track:true  },
+    { id:'mon-mem',    time:'14:30–15:00',  name:'Память · Anki 20 карточек',  detail:'Дворец памяти',                           type:'memory',  track:true  },
+    { id:'mon-prog3',  time:'15:00–16:30',  name:'Pet-проект',                 detail:'Пишем портфолио — реальный код',          type:'prog',    track:true  },
+    { id:'mon-book',   time:'16:30–17:00',  name:'Чтение',                     detail:'Книга по саморазвитию · 30 мин',          type:'book',    track:true  },
+    { id:'mon-gym',    time:'17:30–19:00',  name:'Зал — Full Body A',          detail:'Присед · жим · тяга · плечи',             type:'gym',     track:true  },
+    { id:'mon-eng2',   time:'19:30–20:30',  name:'Английский — письмо',        detail:'Дневник на EN · 150–200 слов',            type:'english', track:true  },
+    { id:'mon-plan',   time:'21:00–21:30',  name:'Ревью дня',                  detail:'Матрица Эйзенхауэра · план на завтра',   type:'plan',    track:false },
+    { id:'mon-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+  1: [ // Вторник
+    { id:'tue-wake',   time:'06:30',        name:'Подъём · план дня',          detail:'',                                        type:'plan',    track:false },
+    { id:'tue-prog1',  time:'07:00–09:30',  name:'Django REST Framework',      detail:'Serializers · Views · Authentication',    type:'prog',    track:true  },
+    { id:'tue-prog2',  time:'09:45–11:30',  name:'Алгоритмы',                  detail:'LeetCode · разбор решений',               type:'prog',    track:true  },
+    { id:'tue-voice',  time:'11:30–12:00',  name:'Голос + речь',               detail:'Запись голоса, разбор ошибок',            type:'voice',   track:true  },
+    { id:'tue-eng1',   time:'13:00–14:30',  name:'Shadowing',                  detail:'Повторяй за носителем · TED Talks',       type:'english', track:true  },
+    { id:'tue-mem',    time:'14:30–15:00',  name:'Память · Anki',              detail:'Повторение карточек + 10 новых',          type:'memory',  track:true  },
+    { id:'tue-cardio', time:'17:00–17:45',  name:'Беговая дорожка',            detail:'40 мин Зона 2 · пульс 120–135',          type:'cardio',  track:true  },
+    { id:'tue-yt',     time:'18:30–20:00',  name:'YouTube — обучение',         detail:'Урок по монтажу/съёмке + конспект',       type:'youtube', track:true  },
+    { id:'tue-eng2',   time:'20:00–20:45',  name:'Сериал на EN',               detail:'Только EN-субтитры, без RU',              type:'english', track:true  },
+    { id:'tue-plan',   time:'21:00–21:30',  name:'Ревью дня',                  detail:'',                                        type:'plan',    track:false },
+    { id:'tue-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+  2: [ // Среда
+    { id:'wed-wake',   time:'06:30',        name:'Подъём · план дня',          detail:'',                                        type:'plan',    track:false },
+    { id:'wed-prog1',  time:'07:00–09:30',  name:'Pet-проект',                 detail:'Активная разработка · commit в GitHub',   type:'prog',    track:true  },
+    { id:'wed-prog2',  time:'09:45–11:30',  name:'Django — практика',          detail:'Реальные задачи, документация',           type:'prog',    track:true  },
+    { id:'wed-voice',  time:'11:30–12:00',  name:'Речевые упражнения',         detail:'Интонация · паузы · темп речи',           type:'voice',   track:true  },
+    { id:'wed-eng1',   time:'13:00–14:30',  name:'Интенсивное слушание',       detail:'3–1–1 метод с подкастом',                 type:'english', track:true  },
+    { id:'wed-mem',    time:'14:30–15:00',  name:'Метод интервалов',           detail:'Anki + техника дворца памяти',            type:'memory',  track:true  },
+    { id:'wed-prog3',  time:'15:00–16:30',  name:'GitHub · портфолио',         detail:'README · описание · публикация',          type:'prog',    track:true  },
+    { id:'wed-book',   time:'16:30–17:00',  name:'Чтение',                     detail:'Техническая книга или психология',        type:'book',    track:true  },
+    { id:'wed-gym',    time:'17:30–19:00',  name:'Зал — Full Body B',          detail:'Румынская тяга · жим гантелей · тяга',   type:'gym',     track:true  },
+    { id:'wed-eng2',   time:'19:30–20:30',  name:'LinkedIn / Twitter на EN',   detail:'Написать пост или статью по-английски',   type:'english', track:true  },
+    { id:'wed-plan',   time:'21:00–21:30',  name:'Ревью дня',                  detail:'',                                        type:'plan',    track:false },
+    { id:'wed-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+  3: [ // Четверг
+    { id:'thu-wake',   time:'06:30',        name:'Подъём · план дня',          detail:'',                                        type:'plan',    track:false },
+    { id:'thu-prog1',  time:'07:00–09:30',  name:'Interview Prep',             detail:'Django вопросы · Python ООП · паттерны', type:'prog',    track:true  },
+    { id:'thu-prog2',  time:'09:45–11:30',  name:'Mock Interview',             detail:'Вслух объясняй код — голосом',            type:'prog',    track:true  },
+    { id:'thu-voice',  time:'11:30–12:00',  name:'Голос для интервью',         detail:'Запись ответов · чёткость, уверенность', type:'voice',   track:true  },
+    { id:'thu-eng1',   time:'13:00–14:30',  name:'Speaking practice',          detail:'Запись себя на EN · разбор ошибок',      type:'english', track:true  },
+    { id:'thu-mem',    time:'14:30–15:00',  name:'Память',                     detail:'Запоминание терминов · Anki',             type:'memory',  track:true  },
+    { id:'thu-prog3',  time:'15:00–16:30',  name:'Резюме + отклики',           detail:'Подать 3–5 откликов на вакансии',         type:'prog',    track:true  },
+    { id:'thu-book',   time:'16:30–17:00',  name:'Чтение',                     detail:'',                                        type:'book',    track:true  },
+    { id:'thu-cardio', time:'17:30–18:15',  name:'Беговая дорожка',            detail:'40 мин Зона 2 · слушай EN-подкаст',      type:'cardio',  track:true  },
+    { id:'thu-yt',     time:'19:00–20:30',  name:'YouTube — съёмка',           detail:'Снимай пробные клипы · работа с камерой', type:'youtube', track:true  },
+    { id:'thu-eng2',   time:'20:30–21:00',  name:'Anki — вечер',               detail:'',                                        type:'english', track:true  },
+    { id:'thu-plan',   time:'21:00–21:30',  name:'Ревью дня',                  detail:'',                                        type:'plan',    track:false },
+    { id:'thu-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+  4: [ // Пятница
+    { id:'fri-wake',   time:'06:30',        name:'Подъём · план дня',          detail:'',                                        type:'plan',    track:false },
+    { id:'fri-prog1',  time:'07:00–09:30',  name:'Новая тема Django',          detail:'Celery · Docker · deploy basics',         type:'prog',    track:true  },
+    { id:'fri-prog2',  time:'09:45–11:30',  name:'Практика',                   detail:'Интегрировать в pet-проект',              type:'prog',    track:true  },
+    { id:'fri-voice',  time:'11:30–12:00',  name:'Речевые упражнения',         detail:'',                                        type:'voice',   track:true  },
+    { id:'fri-eng1',   time:'13:00–14:30',  name:'Чтение tech-статей',         detail:'Medium · dev.to · документация Django EN', type:'english', track:true  },
+    { id:'fri-mem',    time:'14:30–15:00',  name:'Anki + память',              detail:'',                                        type:'memory',  track:true  },
+    { id:'fri-prog3',  time:'15:00–16:30',  name:'GitHub portfolio',           detail:'Финальная шлифовка проекта',              type:'prog',    track:true  },
+    { id:'fri-book',   time:'16:30–17:00',  name:'Чтение',                     detail:'Бизнес или психология успеха',            type:'book',    track:true  },
+    { id:'fri-gym',    time:'17:30–19:00',  name:'Зал — Full Body C',          detail:'Вариация: функциональная / кор',          type:'gym',     track:true  },
+    { id:'fri-eng2',   time:'19:30–20:30',  name:'Сериал / фильм',             detail:'EN субтитры, без перевода',               type:'english', track:true  },
+    { id:'fri-plan',   time:'21:00–21:30',  name:'Ревью недели',               detail:'Что сделал? Что нет? Почему?',            type:'plan',    track:false },
+    { id:'fri-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+  5: [ // Суббота
+    { id:'sat-wake',   time:'08:00',        name:'Спокойный подъём',           detail:'Заслуженное утро без будильника',         type:'plan',    track:false },
+    { id:'sat-cardio', time:'09:00–10:00',  name:'Лёгкая прогулка / бег',     detail:'На свежем воздухе · слушай EN',           type:'cardio',  track:true  },
+    { id:'sat-yt1',    time:'10:00–12:00',  name:'Съёмка YouTube',             detail:'Записываем сегмент видео · подготовка',   type:'youtube', track:true  },
+    { id:'sat-yt2',    time:'13:00–15:30',  name:'Монтаж видео',               detail:'CapCut / DaVinci · обработка, текст',     type:'youtube', track:true  },
+    { id:'sat-eng1',   time:'15:30–17:00',  name:'Развёрнутая сессия EN',      detail:'Speaking + Writing + Shadowing (90 мин)', type:'english', track:true  },
+    { id:'sat-book',   time:'17:00–18:30',  name:'Чтение (длинная сессия)',    detail:'1,5 часа без телефона',                   type:'book',    track:true  },
+    { id:'sat-mem',    time:'18:30–19:15',  name:'Тренировка памяти',          detail:'Дворец памяти — работа над системой',     type:'memory',  track:true  },
+    { id:'sat-eng2',   time:'20:00–20:45',  name:'Anki + повторение',          detail:'',                                        type:'english', track:true  },
+    { id:'sat-voice',  time:'20:45–21:15',  name:'Голос — расширенный',        detail:'Пение · дыхание · резонанс · дикция',    type:'voice',   track:true  },
+    { id:'sat-sleep',  time:'21:30',        name:'Ранний отбой',               detail:'Восстановление перед новой неделей',      type:'rest',    track:false },
+  ],
+  6: [ // Воскресенье
+    { id:'sun-wake',   time:'08:00',        name:'Спокойное утро',             detail:'Кофе, тишина, осознанность',              type:'plan',    track:false },
+    { id:'sun-cardio', time:'09:00–10:00',  name:'Прогулка / лёгкий бег',     detail:'',                                        type:'cardio',  track:true  },
+    { id:'sun-retro',  time:'10:00–11:30',  name:'Ретро недели',               detail:'Что работало? Что нет? Что менять?',     type:'plan',    track:false },
+    { id:'sun-plan1',  time:'11:30–12:30',  name:'Планирование недели',        detail:'Матрица · 3 приоритета · цели в числах', type:'plan',    track:false },
+    { id:'sun-eng1',   time:'13:00–14:00',  name:'Грамматика + повторение',    detail:'Anki · разбор ошибок за неделю',         type:'english', track:true  },
+    { id:'sun-book',   time:'14:00–15:30',  name:'Чтение',                     detail:'Саморазвитие · психология · бизнес',     type:'book',    track:true  },
+    { id:'sun-prog',   time:'15:30–17:00',  name:'Ревью кода недели',          detail:'Рефакторинг · закрыть незавершённое',    type:'prog',    track:true  },
+    { id:'sun-rest',   time:'17:00–19:00',  name:'Личное время',               detail:'Семья, друзья, отдых — по-настоящему',   type:'rest',    track:false },
+    { id:'sun-eng2',   time:'19:00–19:45',  name:'Anki',                       detail:'',                                        type:'english', track:true  },
+    { id:'sun-voice',  time:'19:45–20:15',  name:'Речь и голос',               detail:'',                                        type:'voice',   track:true  },
+    { id:'sun-plan2',  time:'20:30–21:00',  name:'Финал · план на понедельник',detail:'',                                        type:'plan',    track:false },
+    { id:'sun-sleep',  time:'22:00',        name:'Отбой',                      detail:'',                                        type:'rest',    track:false },
+  ],
+};
+
+const DAY_NAMES   = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const DAY_THEMES  = ['Глубокое погружение','Кардио + YouTube','Проект + зал','Интервью-прокачка','Глубокая работа + зал','YouTube-день','Ревью + перезарядка'];
+const DAY_SHORT   = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+// Returns 0-6 where 0=Monday
+function getWeekday(date) {
+  const d = date.getDay(); // 0=Sun
+  return d === 0 ? 6 : d - 1;
+}
+
+function getTasksForDate(date) {
+  const wd = getWeekday(date);
+  return SCHEDULE[wd] || [];
+}
+
+function getTrackableTasks(date) {
+  return getTasksForDate(date).filter(t => t.track);
+}
